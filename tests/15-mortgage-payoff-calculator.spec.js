@@ -161,9 +161,13 @@ test.describe('CORE7 Home Loan / Mortgage Prepayment & Early Payoff', () => {
   test('[AUTO] shared header and footer follow the approved Carrowmont UI standard', async ({ page }) => {
     await gotoClean(page, PATH);
     await setLocale(page, 'IN', 'INR');
-    const nav = page.locator('.site-header .top-nav a');
-    await expect(nav).toHaveText(['Calculator','How it works','Methodology','All tools','Home']);
-    await expect(page.locator('.site-header .brand-wordmark')).toHaveText('CARROWMONT');
+    // Mortgage now shares the canonical global site navigation. The calculator-specific
+    // anchor links remain available in the separate tool-local navigation bar.
+    const nav = page.locator('.cm-global-header .cm-global-nav a');
+    await expect(nav).toHaveText(['Home', 'My Carrowmont', 'Tools', 'Ask', 'Learn', 'Research', 'Search']);
+    await expect(page.locator('.cm-global-header .cm-global-nav a[aria-current="page"]')).toHaveText('Tools');
+    await expect(page.locator('.tool-local-bar .tool-local-links a')).toHaveText(['Calculator', 'How it works', 'Methodology']);
+    await expect(page.locator('.cm-global-header .cm-global-wordmark')).toHaveText('CARROWMONT');
     await expect(page.locator('#localeSummary')).toContainText('India · INR');
     await expect(page.locator('.site-footer .footer-brand-block .footer-wordmark')).toHaveText('CARROWMONT');
     await expect(page.locator('.site-footer .footer-col')).toHaveCount(3);

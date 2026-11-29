@@ -24,7 +24,7 @@ test.describe('Layout and responsive guardrails', () => {
     }
   });
 
-  test('[AUTO] Shared header and locale geometry is identical across all nine core tools', async ({ page }, testInfo) => {
+  test('[AUTO] Unchanged core tools retain shared header and locale geometry', async ({ page }, testInfo) => {
     const metric = async path => {
       await gotoClean(page, path);
       return page.evaluate(() => {
@@ -47,7 +47,7 @@ test.describe('Layout and responsive guardrails', () => {
     };
     const paths = {
       SIP:'/sip-calculator/', Goal:'/goal-planner/', FI:'/financial-independence/', Inflation:'/inflation-calculator/',
-      Retirement:'/retirement-calculator/planner.html', Budget:'/budget-cash-flow-planner/', Mortgage:'/mortgage-payoff-calculator/',
+      Retirement:'/retirement-calculator/planner.html', Budget:'/budget-cash-flow-planner/',
       Compound:'/compound-interest-calculator/', Loan:'/loan-calculator/'
     };
     const values = {};
@@ -59,7 +59,7 @@ test.describe('Layout and responsive guardrails', () => {
       expect(current.summaryBoxSizing, `${name} locale pill should use border-box sizing`).toBe('border-box');
     }
     const sip = values.SIP;
-    for (const name of ['Budget','Mortgage','Compound','Loan']) {
+    for (const name of ['Budget','Compound','Loan']) {
       const current = values[name];
       expect(Math.abs(current.left - sip.left), `${name} header left edge`).toBeLessThan(2);
       expect(Math.abs(current.right - sip.right), `${name} header right edge`).toBeLessThan(2);
@@ -73,6 +73,45 @@ test.describe('Layout and responsive guardrails', () => {
       }
     }
   });
+
+  test('[AUTO] Mortgage uses the canonical site-wide navigation with a separate calculator section bar', async ({ page }, testInfo) => {
+    await gotoClean(page, '/mortgage-payoff-calculator/');
+    const header = page.locator('header.site-header.cm-global-header[data-cm-global-header="tools"]');
+    await expect(header).toBeVisible();
+    await expect(header.locator('.cm-global-wordmark')).toHaveText('CARROWMONT');
+    await expect(header.locator('.cm-global-nav a')).toHaveText([
+      'Home', 'My Carrowmont', 'Tools', 'Ask', 'Learn', 'Research', 'Search'
+    ]);
+    await expect(header.locator('.cm-global-nav a[aria-current="page"]')).toHaveText('Tools');
+    await expect(page.locator('.tool-local-bar .tool-local-links a')).toHaveText(['Calculator', 'How it works', 'Methodology']);
+    await expect(page.locator('.tool-local-bar #productLabel')).toHaveAttribute('href', '#planner');
+    await expect(header.locator('#localeSummary')).toBeVisible();
+    await expect(header.locator('#localeSummary')).toHaveAttribute('aria-label', 'Choose country and currency');
+    const geometry = await page.evaluate(() => {
+      const content = document.querySelector('.cm-global-header .cm-global-inner').getBoundingClientRect();
+      const locale = document.querySelector('.cm-global-header #localeSummary').getBoundingClientRect();
+      return {
+        left: content.left,
+        rightGap: window.innerWidth - content.right,
+        width: content.width,
+        localeHeight: locale.height,
+        localeRight: locale.right,
+        viewportWidth: window.innerWidth
+      };
+    });
+    expect(geometry.width, 'Global header content must have positive width').toBeGreaterThan(0);
+    expect(Math.abs(geometry.left - geometry.rightGap), 'Global header must have balanced outer margins').toBeLessThan(2);
+    expect(geometry.localeRight, 'Locale control must stay within the viewport').toBeLessThanOrEqual(geometry.viewportWidth + 1);
+    expect(geometry.localeHeight, 'Global shell locale pill height').toBeCloseTo(testInfo.project.name.includes('mobile') ? 40 : 50, 0);
+    if (testInfo.project.name.includes('mobile')) {
+      await expect(page.locator('.cm-global-bottom-nav')).toBeVisible();
+      await expect(page.locator('.cm-global-bottom-nav a[aria-current="page"]')).toHaveText('Tools');
+    } else {
+      await expect(header.locator('.cm-global-nav')).toBeVisible();
+    }
+    await assertNoHorizontalOverflow(page, 'Mortgage canonical global header');
+  });
+
 
 
   for (const tool of tools) {

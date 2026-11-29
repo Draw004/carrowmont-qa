@@ -1381,20 +1381,23 @@ const mortgageReadme = read('mortgage-payoff-calculator/README.md');
 const mortgageQa = fs.readFileSync(new URL('../tests/15-mortgage-payoff-calculator.spec.js', import.meta.url), 'utf8');
 const mortgageStyles = read('mortgage-payoff-calculator/styles.css');
 
-add('mortgage: shared shell follows approved Carrowmont header/footer standard',
-  mortgageHtml.includes('class="brand-wordmark">CARROWMONT</span>') &&
+add('mortgage: canonical Carrowmont header with contextual calculator nav and shared footer',
+  mortgageHtml.includes('class="site-header cm-global-header"') &&
+  mortgageHtml.includes('class="brand cm-global-wordmark" href="/"') &&
+  mortgageHtml.includes('class="cm-global-nav"') &&
+  mortgageHtml.includes('class="cm-global-bottom-nav"') &&
+  mortgageHtml.includes('/assets/ui/carrowmont-global-header.css') &&
+  mortgageHtml.includes('/assets/ui/carrowmont-global-header.js') &&
+  mortgageHtml.includes('id="localeSummary" aria-label="Choose country and currency"') &&
   mortgageHtml.includes('<a href="#planner">Calculator</a>') &&
   mortgageHtml.includes('<a href="#how-it-works">How it works</a>') &&
   mortgageHtml.includes('<a href="#methodology">Methodology</a>') &&
   mortgageHtml.includes('<a href="/tools.html">All tools</a>') &&
-  mortgageHtml.includes('<a href="/">Home</a>') &&
-  mortgageHtml.includes('class="mobile-nav"') &&
   mortgageHtml.includes('class="footer-wordmark" href="/">CARROWMONT</a>') &&
   mortgageHtml.includes('<strong>Carrowmont</strong>') &&
   mortgageHtml.includes('<strong>Legal</strong>') &&
   mortgageHtml.includes('footer-product-bottom') &&
-  mortgageStyles.includes('CORE7 shared-shell conformance - 2026-10-11') &&
-  mortgageStyles.includes('.site-header .mobile-nav')
+  mortgageStyles.includes('CORE7 shared-shell conformance - 2026-10-11')
 );
 
 const core7Spec = read('draw004.github.io/docs/CARROWMONT_CORE7_HOME_LOAN_MORTGAGE_PAYOFF_SPEC.md');

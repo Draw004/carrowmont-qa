@@ -17,7 +17,7 @@ export function runFreBatch8gMyCarrowmontSimplificationContract(root){
     ['mycmCashFlowCard','mycmEmergencyCard','mycmDebtCard'].every(id=>page.includes(`id="${id}"`))&&
     !['mycmBorrowingCard','mycmRetirementCard','mycmGoalCard','mycmFiCard','mycmPrioritiesCard'].some(id=>page.includes(`id="${id}"`))&&
     page.includes('Your money at a glance'));
-  add('8G merges mortgage and general debt into one user-facing Debt & loans section',page.includes('Debt &amp; loans')&&ui.includes("card('Debt & loans'")&&!page.includes('Mortgage & loan burden'));
+  add('8G merges mortgage and general debt into one user-facing Debt & loans section',page.includes('id="mycmDebtCard"')&&ui.includes("card('Debt & loans'")&&!page.includes('Mortgage & loan burden'));
   add('8G uses monthly income received as primary household income and keeps gross income advanced-only',
     ui.includes("path:'cashFlow.takeHomeIncome',label:'Monthly income you receive'")&&
     ui.includes("path:'cashFlow.grossIncome',label:'Income before tax'")&&

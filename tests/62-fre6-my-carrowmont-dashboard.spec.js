@@ -15,6 +15,16 @@ async function installMockSupabase(page,{signedIn=true,profile=null}={}){
 
 function sampleProfile(){return {schemaVersion:1,version:'dashboard-store-v1.0',mode:'session',createdAt:'2026-11-12T00:00:00Z',updatedAt:'2026-11-12T00:00:00Z',locale:{region:'US',currency:'USD'},facts:{'cashFlow.takeHomeIncome':{value:6000,origin:'user',source:'QA',lastUpdated:'2026-11-12T00:00:00Z',excluded:false,unit:'USD',note:null},'cashFlow.essentialExpenses':{value:2500,origin:'user',source:'QA',lastUpdated:'2026-11-12T00:00:00Z',excluded:false,unit:'USD',note:null},'cashFlow.flexibleExpenses':{value:0,origin:'user',source:'QA',lastUpdated:'2026-11-12T00:00:00Z',excluded:false,unit:'USD',note:null},'debt.monthlyPayments':{value:0,origin:'user',source:'QA',lastUpdated:'2026-11-12T00:00:00Z',excluded:false,unit:'USD',note:null},'resilience.emergencySavings':{value:12000,origin:'user',source:'QA',lastUpdated:'2026-11-12T00:00:00Z',excluded:false,unit:'USD',note:null}},lastImport:null};}
 
+
+async function openMonthlyMoneySection(page) {
+  const section = page.locator('#mycmManageMoney');
+  await expect(section, 'Manage saved details must be accessible').toBeVisible();
+  if (!(await section.evaluate(element => element.open))) {
+    await section.locator(':scope > summary').click();
+  }
+  await expect(section).toHaveAttribute('open', '');
+  await expect(page.locator('#mycmCashFlowCard [data-mycm-edit="monthly"]')).toBeVisible();
+}
  test.describe('FRE8A My Carrowmont account-backed dashboard',()=>{
   test('[AUTO] signed-out visitors see sign-in but no populated dashboard',async({page})=>{
     const errors=monitorPageErrors(page);await gotoClean(page,PATH);
@@ -40,6 +50,7 @@ function sampleProfile(){return {schemaVersion:1,version:'dashboard-store-v1.0',
 
   test('[AUTO] signed-in edits update the account-backed profile',async({page})=>{
     await installMockSupabase(page,{signedIn:true,profile:sampleProfile()});await gotoClean(page,`${PATH}?code=qa-auth-return`);
+    await openMonthlyMoneySection(page);
     await page.locator('#mycmCashFlowCard [data-mycm-edit="monthly"]').click();
     const input=page.locator('[data-mycm-path="cashFlow.takeHomeIncome"]');await input.fill('7000');
     await page.locator('#mycmEditForm button[type="submit"]').click();
@@ -53,6 +64,7 @@ function sampleProfile(){return {schemaVersion:1,version:'dashboard-store-v1.0',
   test('[AUTO] an explicitly removed saved value stays removed instead of returning as the old value',async({page})=>{
     const profile=sampleProfile();profile.facts['cashFlow.flexibleExpenses'].value=500;
     await installMockSupabase(page,{signedIn:true,profile});await gotoClean(page,`${PATH}?code=qa-auth-return`);
+    await openMonthlyMoneySection(page);
     await page.locator('#mycmCashFlowCard [data-mycm-edit="monthly"]').click();
     page.once('dialog',dialog=>dialog.accept());
     await page.locator('[data-mycm-remove="cashFlow.flexibleExpenses"]').click();
@@ -61,6 +73,7 @@ function sampleProfile(){return {schemaVersion:1,version:'dashboard-store-v1.0',
     expect(stored).toBeUndefined();
     await expect(page.locator('[data-mycm-path="cashFlow.flexibleExpenses"]')).toHaveValue('');
     await page.locator('#mycmEditClose').click();
+    await openMonthlyMoneySection(page);
     await page.locator('#mycmCashFlowCard [data-mycm-edit="monthly"]').click();
     await expect(page.locator('[data-mycm-path="cashFlow.flexibleExpenses"]')).toHaveValue('');
   });
