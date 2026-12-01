@@ -7,6 +7,15 @@ export function runFreSavedProfileContract(root){
  const config=fs.readFileSync(configFile,'utf8'),client=fs.readFileSync(clientFile,'utf8'),ui=fs.readFileSync(uiFile,'utf8'),page=fs.readFileSync(pageFile,'utf8'),sql=fs.readFileSync(sqlFile,'utf8'),setup=fs.readFileSync(setupFile,'utf8');
  add('live account uses only public Supabase browser configuration',config.includes('enabled: true')&&config.includes("url: 'https://oltscckjsbbpfctegosn.supabase.co'")&&config.includes("publishableKey: 'sb_publishable_")&&ui.includes('if(!root||!Account.isConfigured()) return;'));
  add('signed-out My Carrowmont stays Supabase-network-lazy',client.includes('if(!isConfigured()) return null;')&&ui.includes('hasPersistedAuthSession')&&ui.includes('hasAuthReturnInUrl')&&!page.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js'));
+ add('F07 loads a fixed, reviewed Supabase v2 UMD release rather than a moving major-version alias',
+  client.includes("const SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';") &&
+  !/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@(?:2|2\.\d+)(?=['"`\s;])/i.test(client));
+ add('F07 keeps lazy browser SDK loading and the unchanged Supabase client/session contract',
+  client.includes("script.src=SDK_SRC;") && client.includes("script.async=true;") &&
+  client.includes("script.dataset.cmSupabaseSdk='1';") &&
+  client.includes('root.supabase?.createClient') &&
+  client.includes('sdk.createClient(c.url,c.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})'));
+
  add('passwordless account access supports email magic link plus Google OAuth without adding password auth',client.includes('signInWithOtp')&&client.includes('emailRedirectTo')&&client.includes('signInWithOAuth')&&client.includes("provider:'google'")&&!client.includes('signInWithPassword')&&!client.includes('password:'));
  add('authenticated identity is validated with getUser before account data access',client.includes('client.auth.getUser()')&&client.includes("throw new Error('Sign in before saving My Carrowmont.')"));
  add('explicit staged plan is the only pre-sign-in planning handoff',client.includes('stageGuestProfile')&&client.includes('explicit:true')&&ui.includes('applyStagedChoice')&&ui.includes('stagedEntry.explicit!==true')&&ui.includes('Account.readStagedGuestProfile')&&ui.includes('Account.saveCloudProfile(merged)'));
