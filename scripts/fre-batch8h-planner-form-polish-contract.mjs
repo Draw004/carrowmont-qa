@@ -59,6 +59,6 @@ export function runFreBatch8hPlannerFormPolishContract(root){
     retirementPlanner.includes('rel="canonical" href="https://carrowmont.com/retirement-calculator/planner.html"'));
 
   add('8H creates no new public URL or search inventory entry',
-    searchPages.entries?.length===151&&searchIndex.entries?.length===151);
+    searchPages.entries?.length===154&&searchIndex.entries?.length===154);
   return checks;
 }

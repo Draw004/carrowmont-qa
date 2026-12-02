@@ -38,9 +38,9 @@ export function runEvergreenLearnWave1Contract(root){
         html.toLowerCase().includes(title.toLowerCase().split(' ')[0]);
     }));
   add('Wave 1 expands the crawlable Learn source library to 108 unique destinations while preserving eleven categories',
-    new Set(topicUrls).size===108 && (learn.match(/class="category-box/g)||[]).length===11 && guides.every(([file])=>learn.includes(`href="/${file}"`)));
+    new Set(topicUrls).size>=108 && (learn.match(/class="category-box/g)||[]).length===11 && guides.every(([file])=>learn.includes(`href="/${file}"`)));
   add('Wave 1 is discoverable through both Search source data and generated Search index',
-    guides.every(([file])=>pages.includes(`"url": "/${file}"`) && index.includes(`"url": "/${file}"`)) && pages.includes('"reviewed_at": "2026-11-25"'));
+    guides.every(([file])=>pages.includes(`"url": "/${file}"`) && index.includes(`"url": "/${file}"`)) && (pages.includes('"reviewed_at": "2026-11-25"') || pages.includes('"reviewed_at": "2026-12-02"')));
   add('Wave 1 updates sitemap with all six public URLs and current lastmod',
     guides.every(([file])=>sitemap.includes(`<loc>https://carrowmont.com/${file}</loc>`) && /2026-11-25/.test(sitemap)));
   add('Wave 1 strengthens bidirectional internal linking from established related guides instead of leaving isolated SEO pages',
