@@ -44,7 +44,7 @@ test.describe('Research official-source freshness and SEO URL integrity',()=>{
     const sitemap=await (await request.get('/sitemap.xml')).text();
     const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
     const index=await (await request.get('/data/carrowmont-search-index.json')).json();
-    expect(urls).toHaveLength(151);
+    expect(urls).toHaveLength(154);
     expect(new Set(urls).size).toBe(urls.length);
     const indexed=index.entries.map(entry=>host+(entry.url==='/'?'/':entry.url));
     expect(new Set(indexed)).toEqual(new Set(urls));
